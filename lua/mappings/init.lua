@@ -1,0 +1,5 @@
+require "nvchad.mappings"
+require "mappings.core"
+require "mappings.dap"
+require "mappings.platformio"
+require "mappings.notifications"
