@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # =============================================================================
-# NvDigz installer — Debian/Ubuntu e Arch/Manjaro
+# NvDigz installer — Arch Linux
 #
 # Baixa o NvChad v2.5 (core) e instala o fork NvDigz por cima em ~/.config/nvim.
+#
+# Suporte: somente Arch Linux.
+# Debian/Ubuntu e outras distros não são suportadas.
 #
 # Uso:
 #   ./install.sh                 # instala tudo
@@ -134,13 +137,8 @@ new_tmp() {
 . /etc/os-release
 
 DISTRO_ID="${ID:-unknown}"
-DISTRO_LIKE="${ID_LIKE:-}"
 
-case " $DISTRO_ID $DISTRO_LIKE " in
-  *" debian "*|*" ubuntu "*) DISTRO_FAMILY="debian" ;;
-  *" arch "*)                 DISTRO_FAMILY="arch" ;;
-  *) die "Distribuição não suportada: ${DISTRO_ID}. Suportadas: Debian/Ubuntu e Arch/Manjaro." ;;
-esac
+[ "$DISTRO_ID" = "arch" ] || die "Distribuição não suportada: ${DISTRO_ID}. Este instalador suporta apenas Arch Linux."
 
 if command -v sudo >/dev/null 2>&1; then
   SUDO=(sudo)
@@ -166,7 +164,7 @@ case "$(uname -m)" in
     TS_ASSET="" ;;
 esac
 
-log "Distro: ${PRETTY_NAME:-$DISTRO_ID} (família: $DISTRO_FAMILY, arch: $(uname -m))"
+log "Distro: ${PRETTY_NAME:-$DISTRO_ID} (arch: $(uname -m))"
 
 if (( ! DRY_RUN && WITH_SYSTEM )); then
   log "Solicitando sudo (necessário para instalar pacotes)..."
@@ -182,55 +180,19 @@ install_system_packages() {
     return
   fi
 
-  case "$DISTRO_FAMILY" in
-    debian)
-      log "Atualizando índices do APT..."
-      run "${SUDO[@]}" apt-get update
+  local pkgs=(
+    base-devel git curl wget unzip tar gzip ca-certificates
+    neovim ripgrep fd nodejs npm python python-pip tree-sitter-cli
+    xclip wl-clipboard fontconfig cmake
+  )
+  if (( WITH_FONT )); then
+    pkgs+=(ttf-jetbrains-mono-nerd)
+  fi
 
-      local pkgs=(
-        git curl wget unzip tar gzip ca-certificates
-        ripgrep fd-find build-essential
-        nodejs npm python3 python3-venv python3-pip
-        xclip wl-clipboard fontconfig cmake
-      )
-
-      local candidate=""
-      candidate="$(apt-cache policy neovim 2>/dev/null | awk '/Candidate:/ {print $2; exit}')" || true
-      if [ -n "$candidate" ] && [ "$candidate" != "(none)" ] && version_ge "$candidate" "$MIN_NVIM_VERSION"; then
-        pkgs+=(neovim)
-        log "Neovim do repositório atende (${candidate}); não será baixado binário oficial."
-      else
-        log "Neovim do repositório é antigo/ausente (${candidate:-nenhum}); será usado o binário oficial."
-      fi
-
-      log "Instalando pacotes Debian/Ubuntu..."
-      run "${SUDO[@]}" env DEBIAN_FRONTEND=noninteractive \
-        apt-get install -y --no-install-recommends "${pkgs[@]}"
-      ;;
-
-    arch)
-      local pkgs=(
-        base-devel git curl wget unzip tar gzip ca-certificates
-        neovim ripgrep fd nodejs npm python python-pip tree-sitter-cli
-        xclip wl-clipboard fontconfig cmake
-      )
-      if (( WITH_FONT )); then
-        pkgs+=(ttf-jetbrains-mono-nerd)
-      fi
-
-      log "Instalando pacotes Arch..."
-      if ! run "${SUDO[@]}" pacman -S --needed --noconfirm "${pkgs[@]}"; then
-        warn "A instalação falhou (base desatualizada?). Rodando pacman -Syu e tentando de novo..."
-        run "${SUDO[@]}" pacman -Syu --needed --noconfirm "${pkgs[@]}"
-      fi
-      ;;
-  esac
-
-  # Debian/Ubuntu: o pacote fd-find instala o binário como "fdfind".
-  if ! command -v fd >/dev/null 2>&1 && command -v fdfind >/dev/null 2>&1; then
-    log "Criando symlink fd -> fdfind (necessário para o Telescope)."
-    run ln -sfn "$(command -v fdfind)" "$HOME/.local/bin/fd"
-    hash -r
+  log "Instalando pacotes Arch..."
+  if ! run "${SUDO[@]}" pacman -S --needed --noconfirm "${pkgs[@]}"; then
+    warn "A instalação falhou (base desatualizada?). Rodando pacman -Syu e tentando de novo..."
+    run "${SUDO[@]}" pacman -Syu --needed --noconfirm "${pkgs[@]}"
   fi
 }
 
@@ -666,13 +628,6 @@ verify() {
 }
 
 summary() {
-  local dotnet_hint
-  if [ "$DISTRO_FAMILY" = "arch" ]; then
-    dotnet_hint="sudo pacman -S dotnet-sdk"
-  else
-    dotnet_hint="instale o .NET SDK pelo repositório oficial da Microsoft"
-  fi
-
   cat <<EOF
 
 ${C_GREEN}${C_BOLD}NvDigz instalado.${C_RESET}
@@ -685,7 +640,7 @@ Próximos passos:
   1. Abra o Neovim:  nvim
   2. Aguarde o lazy.nvim/Mason terminarem (veja :Lazy e :Mason)
   3. Rode :checkhealth
-  4. Opcional (C#):  ${dotnet_hint}
+  4. Opcional (C#):  sudo pacman -S dotnet-sdk
 
 Notas:
   - A fonte do terminal deve ser "JetBrainsMono Nerd Font" (sem o sufixo Mono).

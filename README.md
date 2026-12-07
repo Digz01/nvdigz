@@ -16,10 +16,13 @@ atualizações do upstream sem perder as customizações deste repositório.
 - Opcional: .NET SDK para C# (`sudo pacman -S dotnet-sdk` no Arch)
 - Fonte com Nerd Font (a config usa JetBrainsMono Nerd Font no Neovide)
 
-## Instalação automatizada (Debian/Ubuntu e Arch/Manjaro)
+## Instalação automatizada (Arch Linux)
 
-O repositório inclui um `install.sh` que prepara a máquina inteira, baixa o
-**NvChad v2.5** como plugin e instala o fork por cima.
+O `install.sh` prepara uma máquina **Arch Linux**, baixa o **NvChad v2.5**
+como plugin e instala o fork por cima.
+
+> **Somente Arch Linux é suportado.** Debian/Ubuntu e outras distros abortam
+> antes de qualquer instalação.
 
 ```sh
 git clone <url-do-seu-fork> ~/projects/nvdigz
@@ -29,12 +32,12 @@ cd ~/projects/nvdigz
 
 O script executa, em ordem:
 
-1. Detecta **Debian/Ubuntu** ou **Arch/Manjaro** pelo `/etc/os-release`.
-2. Instala os pacotes exatos de cada distro (lista abaixo).
-3. Garante **Neovim >= 0.11** — se o pacote da distro for antigo, baixa o binário
-   oficial em `~/.local/opt/nvim` e cria o symlink `~/.local/bin/nvim`.
-4. Garante **tree-sitter-cli >= 0.26.1** — usa o pacote da distro ou baixa o
-   binário oficial mais recente.
+1. Confirma que a distro é **Arch Linux**.
+2. Instala os pacotes Arch listados abaixo.
+3. Garante **Neovim >= 0.11** — usa o `neovim` dos repositórios; se estiver
+   antigo/ausente, baixa o binário oficial em `~/.local/opt/nvim`.
+4. Garante **tree-sitter-cli >= 0.26.1** — usa o pacote Arch; se estiver
+   antigo/ausente, baixa o binário oficial mais recente.
 5. Instala a fonte **JetBrainsMono Nerd Font** (variante sem “Mono”).
 6. Instala o **PlatformIO Core** em um venv isolado (`~/.local/share/platformio/venv`).
 7. Baixa o **NvChad v2.5** (core) em `~/.local/share/nvim/lazy/NvChad`.
@@ -58,33 +61,7 @@ Opções:
 | `--no-system` | não instala pacotes do sistema (avançado/teste) |
 | `--help` | mostra a ajuda |
 
-### Dependências exatas — Debian / Ubuntu
-
-| Pacote | Para quê |
-|---|---|
-| `git`, `curl`, `wget`, `unzip`, `tar`, `gzip`, `ca-certificates` | downloads, lazy.nvim e Mason |
-| `build-essential` | `gcc`, `g++` e `make` para os parsers |
-| `ripgrep` | busca do Telescope (`live_grep`) |
-| `fd-find` | busca de arquivos; o binário é `fdfind` e o script cria o symlink `fd` |
-| `nodejs`, `npm` | language servers baseados em Node |
-| `python3`, `python3-venv`, `python3-pip` | pyright, ruff, debugpy e PlatformIO |
-| `xclip`, `wl-clipboard` | clipboard em X11 e Wayland |
-| `fontconfig` | cache da Nerd Font |
-| `cmake` | toolchains do PlatformIO e projetos C/C++ |
-| `neovim` | só é usado se o candidato do apt for >= 0.11 |
-| `tree-sitter-cli` | não é usado do apt; o script baixa >= 0.26.1 |
-
-> **Debian 13 (trixie)** traz Neovim 0.10.4 e tree-sitter-cli 0.22.6 — ambos
-> abaixo do mínimo. O script baixa automaticamente Neovim 0.12.x e
-> tree-sitter-cli 0.27.x oficiais.
->
-> **Debian 12 (bookworm)** traz Neovim 0.7.2 e não tem tree-sitter-cli; os dois
-> vêm dos releases oficiais.
->
-> **Ubuntu** segue o mesmo caminho: se o `neovim` do apt for < 0.11, o binário
-> oficial é usado.
-
-### Dependências exatas — Arch Linux / Manjaro
+### Dependências exatas — Arch Linux
 
 | Pacote | Para quê |
 |---|---|
@@ -102,8 +79,10 @@ Opções:
 > O **PlatformIO não está nos repositórios oficiais do Arch**; o script instala
 > em um venv dedicado para evitar conflito com o Python do sistema.
 >
-> Para C#: `sudo pacman -S dotnet-sdk` (Arch). Em Debian/Ubuntu, instale o .NET
-> SDK pelo repositório oficial da Microsoft.
+> Para C#: `sudo pacman -S dotnet-sdk`.
+>
+> Em qualquer outra distro, o script aborta com mensagem de erro antes de
+> instalar qualquer coisa.
 
 ### Instalação manual
 
@@ -126,7 +105,7 @@ language servers. O comando `:Lazy` mostra o progresso e o `:Mason` lista os pac
 ## Estrutura
 
 ```
-install.sh                instalador Debian/Ubuntu e Arch/Manjaro
+install.sh                instalador Arch Linux
 init.lua                  bootstrap do lazy.nvim, PATH do Mason e tema
 lua/chadrc.lua            tema/base46 e configuração da UI do NvChad
 lua/options.lua           opções do editor
