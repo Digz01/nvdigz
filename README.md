@@ -26,7 +26,7 @@ O `install.sh` prepara uma máquina **Arch Linux**, clona o core oficial do
 > antes de qualquer instalação.
 
 ```sh
-git clone <url-do-seu-fork> ~/projects/nvdigz
+git clone <url-deste-repositorio> ~/projects/nvdigz
 cd ~/projects/nvdigz
 ./install.sh
 ```
@@ -54,7 +54,7 @@ Opções:
 | Opção | Efeito |
 |---|---|
 | `--dry-run` | mostra tudo que seria feito, sem alterar nada |
-| `--repo URL` | clona o fork de uma URL em vez de usar o diretório local |
+| `--repo URL` | clona as customizações de uma URL em vez de usar o diretório local |
 | `--copy` | copia os arquivos para `~/.config/nvim` em vez de symlink |
 | `--no-font` | não instala a Nerd Font |
 | `--no-platformio` | não instala o PlatformIO |
@@ -94,12 +94,23 @@ Se preferir fazer tudo à mão:
 # backup da config atual
 mv ~/.config/nvim ~/.config/nvim.bak
 
-# ativa este repositório
+# ativa este repositório (customizações)
 ln -s ~/projects/nvdigz ~/.config/nvim
+
+# clona o core oficial do NvChad v2.5 dentro das customizações
+tmp="$(mktemp -d)"
+git clone --depth 1 --branch v2.5 https://github.com/NvChad/NvChad.git "$tmp/NvChad"
+mkdir -p ~/.config/nvim/lua
+cp -a "$tmp/NvChad/lua/nvchad" ~/.config/nvim/lua/nvchad
+rm -rf "$tmp"
 
 # primeira execução: instala plugins (lazy.nvim) e servidores (Mason)
 nvim
 ```
+
+O diretório `lua/nvchad/` é ignorado pelo Git, então o core não entra no
+repositório. Se você **não** clonar o core, o `init.lua` usa o plugin oficial
+`NvChad/NvChad` como fallback.
 
 Na primeira abertura, aguarde o `lazy.nvim` instalar os plugins e o Mason instalar os
 language servers. O comando `:Lazy` mostra o progresso e o `:Mason` lista os pacotes.
@@ -414,7 +425,7 @@ Keymaps:
 
 ## Keymaps principais
 
-Leader é **espaço**. Estes são os atalhos próprios deste fork; os defaults do NvChad
+Leader é **espaço**. Estes são os atalhos próprios deste repositório; os defaults do NvChad
 continuam valendo (`<C-s>` salvar, `<leader>ff` arquivos, `<leader>fw` grep,
 `<leader>fm` formatar, `<leader>th` temas, `<C-h/j/k/l>` janelas, `<Tab>` buffers etc.).
 
@@ -439,8 +450,8 @@ O core do NvChad **não é versionado** neste repositório; ele é clonado pelo
 
 Para atualizar o core:
 
-1. Rode `./install.sh` novamente (ele reclona o core oficial na branch `v2.5`)
-   ou substitua manualmente `lua/nvchad/`.
+1. Rode `./install.sh` novamente (ele reclona o core oficial na branch `v2.5`,
+   substituindo apenas `lua/nvchad/`) ou substitua manualmente `lua/nvchad/`.
 2. Preserve as customizações em `lua/plugins/`, `lua/configs/`, `lua/mappings/`,
    `lua/chadrc.lua` e `lua/options.lua`.
 3. Rode `:Lazy update` para os plugins externos (incluindo `ui` e `base46`) e
