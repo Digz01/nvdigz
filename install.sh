@@ -2,7 +2,8 @@
 # =============================================================================
 # NvDigz installer — Arch Linux
 #
-# Baixa o NvChad v2.5 (core) e instala o fork NvDigz por cima em ~/.config/nvim.
+# Clona o repo oficial do NvChad v2.5, aplica o core em lua/nvchad/
+# e instala as customizações do NvDigz em ~/.config/nvim.
 #
 # Suporte: somente Arch Linux.
 # Debian/Ubuntu e outras distros não são suportadas.
@@ -75,8 +76,8 @@ Exemplos:
   ./install.sh --repo https://github.com/usuario/nvdigz.git
   ./install.sh --no-font --no-platformio
 
-O NvChad v2.5 é baixado em:
-  ~/.local/share/nvim/lazy/NvChad
+O core do NvChad v2.5 é clonado em:
+  ~/.config/nvim/lua/nvchad
 
 O fork fica em:
   ~/.config/nvim  ->  <este repositório>   (symlink por padrão)
@@ -341,25 +342,21 @@ ensure_platformio() {
 # NvChad v2.5 (core)
 # ---------------------------------------------------------------------------
 install_nvchad_core() {
-  local lazy_dir core
-  lazy_dir="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/lazy"
-  core="$lazy_dir/NvChad"
+  log "Clonando NvChad ${NVCHAD_VERSION} e aplicando o core em $CONFIG_DIR/lua/nvchad..."
 
-  if [ -d "$core/.git" ]; then
-    if [ "$(git -C "$core" rev-parse --is-shallow-repository 2>/dev/null || true)" = "true" ]; then
-      log "Completando o histórico do NvChad core (necessário para o commit do lazy-lock)..."
-      run git -C "$core" fetch --unshallow
-    fi
-
-    local branch
-    branch="$(git -C "$core" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
-    log "NvChad core já existe em $core (branch: ${branch:-?})."
+  if (( DRY_RUN )); then
+    log "[dry-run] git clone --branch $NVCHAD_VERSION $NVCHAD_REPO <tmp>/NvChad"
+    log "[dry-run] copiaria <tmp>/NvChad/lua/nvchad para $CONFIG_DIR/lua/nvchad"
     return
   fi
 
-  log "Baixando NvChad ${NVCHAD_VERSION} (core) em $core..."
-  run mkdir -p "$lazy_dir"
-  run git clone --branch "$NVCHAD_VERSION" "$NVCHAD_REPO" "$core"
+  local tmp; tmp="$(new_tmp)"
+  git clone --depth 1 --branch "$NVCHAD_VERSION" "$NVCHAD_REPO" "$tmp/NvChad"
+  mkdir -p "$CONFIG_DIR/lua"
+  rm -rf "$CONFIG_DIR/lua/nvchad"
+  cp -a "$tmp/NvChad/lua/nvchad" "$CONFIG_DIR/lua/nvchad"
+  rm -rf "$tmp"
+  ok "Core do NvChad ${NVCHAD_VERSION} aplicado em $CONFIG_DIR/lua/nvchad"
 }
 
 # ---------------------------------------------------------------------------
@@ -633,7 +630,7 @@ summary() {
 ${C_GREEN}${C_BOLD}NvDigz instalado.${C_RESET}
 
   Config:       ${CONFIG_DIR}
-  NvChad core:  ${XDG_DATA_HOME:-$HOME/.local/share}/nvim/lazy/NvChad (${NVCHAD_VERSION})
+  NvChad core:  ${CONFIG_DIR}/lua/nvchad (${NVCHAD_VERSION}, clone oficial)
   Backup:       ${BACKUP_DIR:-nenhum}
 
 Próximos passos:
@@ -656,8 +653,8 @@ ensure_tree_sitter
 ensure_neovim
 ensure_font
 ensure_platformio
-install_nvchad_core
 install_fork
+install_nvchad_core
 install_plugins
 ensure_path_in_rc
 verify

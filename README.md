@@ -1,8 +1,9 @@
 # NvDigz
 
-Configuração pessoal de Neovim construída sobre o [NvChad](https://github.com/NvChad/NvChad) **v2.5**.
-O NvChad continua sendo usado como plugin (com versão pinada no `lazy-lock.json`), o que facilita
-atualizações do upstream sem perder as customizações deste repositório.
+Customizações pessoais sobre o core oficial do [NvChad](https://github.com/NvChad/NvChad) **v2.5**.
+O core **não é versionado** neste repositório: o `install.sh` clona o repo oficial
+em `lua/nvchad/` (ignorado pelo Git) e aplica as customizações do NvDigz por cima.
+Sem o core local, o `init.lua` usa o plugin oficial `NvChad/NvChad` como fallback.
 
 ## Requisitos
 
@@ -18,8 +19,8 @@ atualizações do upstream sem perder as customizações deste repositório.
 
 ## Instalação automatizada (Arch Linux)
 
-O `install.sh` prepara uma máquina **Arch Linux**, baixa o **NvChad v2.5**
-como plugin e instala o fork por cima.
+O `install.sh` prepara uma máquina **Arch Linux**, clona o core oficial do
+**NvChad v2.5** e aplica as customizações do NvDigz por cima.
 
 > **Somente Arch Linux é suportado.** Debian/Ubuntu e outras distros abortam
 > antes de qualquer instalação.
@@ -40,9 +41,10 @@ O script executa, em ordem:
    antigo/ausente, baixa o binário oficial mais recente.
 5. Instala a fonte **JetBrainsMono Nerd Font** (variante sem “Mono”).
 6. Instala o **PlatformIO Core** em um venv isolado (`~/.local/share/platformio/venv`).
-7. Baixa o **NvChad v2.5** (core) em `~/.local/share/nvim/lazy/NvChad`.
-8. Faz backup da config atual e instala o fork em `~/.config/nvim`
+7. Faz backup da config atual e instala as customizações em `~/.config/nvim`
    (symlink por padrão, com `--copy` para copiar os arquivos).
+8. Clona o core oficial do **NvChad v2.5** em `~/.config/nvim/lua/nvchad`
+   (diretório ignorado pelo Git).
 9. Roda `:Lazy install` + `:Lazy restore`, instala os pacotes do **Mason** e os
    parsers do **treesitter**.
 10. Adiciona `~/.local/bin` ao `PATH` dos seus shells, se necessário.
@@ -107,6 +109,7 @@ language servers. O comando `:Lazy` mostra o progresso e o `:Mason` lista os pac
 ```
 install.sh                instalador Arch Linux
 init.lua                  bootstrap do lazy.nvim, PATH do Mason e tema
+lua/nvchad/               core oficial clonado pelo install.sh (ignorado pelo Git)
 lua/chadrc.lua            tema/base46 e configuração da UI do NvChad
 lua/options.lua           opções do editor
 lua/autocmds.lua          virtualenv automática, terminais etc.
@@ -431,14 +434,20 @@ continuam valendo (`<C-s>` salvar, `<leader>ff` arquivos, `<leader>fw` grep,
 
 ## Atualizando o NvChad
 
-O core está pinado na branch `v2.5`. Para atualizar:
+O core do NvChad **não é versionado** neste repositório; ele é clonado pelo
+`install.sh` em `lua/nvchad/` (ignorado pelo Git).
 
-```vim
-:Lazy update NvChad
-```
+Para atualizar o core:
 
-Depois valide `:checkhealth`, abra um arquivo C, um Python e um projeto PlatformIO.
-Se quiser trocar a versão do core, ajuste `branch = "v2.5"` no `init.lua`.
+1. Rode `./install.sh` novamente (ele reclona o core oficial na branch `v2.5`)
+   ou substitua manualmente `lua/nvchad/`.
+2. Preserve as customizações em `lua/plugins/`, `lua/configs/`, `lua/mappings/`,
+   `lua/chadrc.lua` e `lua/options.lua`.
+3. Rode `:Lazy update` para os plugins externos (incluindo `ui` e `base46`) e
+   valide com `:checkhealth`.
+
+O `init.lua` detecta o core local; se `lua/nvchad/` não existir, ele usa o
+plugin oficial `NvChad/NvChad` como fallback.
 
 ## Troubleshooting
 
@@ -454,9 +463,17 @@ Se quiser trocar a versão do core, ajuste `branch = "v2.5"` no `init.lua`.
 - **PlatformIO**: confirme `pio --version`. Se o `clangd` não achar includes,
   rode `<leader>pL` para regenerar o `compile_commands.json`.
 
+## Licença
+
+As customizações deste repositório são distribuídas sob a licença atual em
+[`LICENSE`](LICENSE) (Unlicense). O core do NvChad clonado pelo instalador em
+`lua/nvchad/` é GPL-3.0 e não faz parte deste repositório.
+
 ## Créditos
 
-- [NvChad](https://github.com/NvChad/NvChad) e [NvChad UI](https://github.com/NvChad/ui) — MIT
+- [NvChad](https://github.com/NvChad/NvChad) — core clonado pelo instalador, GPL-3.0
+- [NvChad UI](https://github.com/NvChad/ui) — GPL-3.0
+- [base46](https://github.com/NvChad/base46) — consulte a licença no repositório
 - [blink.cmp](https://github.com/Saghen/blink.cmp), [lazy.nvim](https://github.com/folke/lazy.nvim),
   [Mason](https://github.com/mason-org/mason.nvim),
   [nvim-platformio.lua](https://github.com/anurag3301/nvim-platformio.lua) e demais plugins

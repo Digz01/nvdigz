@@ -1,5 +1,9 @@
--- NvDigz — config pessoal baseada no NvChad (v2.5)
--- https://github.com/NvChad/NvChad
+-- NvDigz — customizações sobre o core oficial do NvChad v2.5
+-- O install.sh clona o core em lua/nvchad/ (ignorado pelo Git).
+-- Sem o core local, usamos o plugin oficial como fallback.
+
+vim.g.base46_cache = vim.fn.stdpath "data" .. "/base46/"
+vim.g.mapleader = " "
 
 vim.g.base46_cache = vim.fn.stdpath "data" .. "/base46/"
 vim.g.mapleader = " "
@@ -25,14 +29,25 @@ vim.opt.rtp:prepend(lazypath)
 
 local lazy_config = require "configs.lazy"
 
-require("lazy").setup({
-  {
+local config_dir = vim.fn.stdpath "config"
+local has_local_core = vim.uv.fs_stat(config_dir .. "/lua/nvchad/plugins/init.lua") ~= nil
+
+local core
+if has_local_core then
+  -- core oficial clonado pelo install.sh em lua/nvchad/
+  core = { import = "nvchad.plugins" }
+else
+  -- fallback para usar o repositório sem rodar o instalador
+  core = {
     "NvChad/NvChad",
     lazy = false,
     branch = "v2.5",
     import = "nvchad.plugins",
-  },
+  }
+end
 
+require("lazy").setup({
+  core,
   { import = "plugins" },
 }, lazy_config)
 
